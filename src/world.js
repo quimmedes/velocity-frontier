@@ -331,8 +331,8 @@ export function buildStage(scene, T, stageDef) {
     addLoop(0, -60, 7); addLoop(0, -180, 7);
     addRail([V3(-10, gy(-10, -40) + 3, -40), V3(-5, gy(-5, -65) + 3.5, -65), V3(5, gy(5, -90) + 3, -90)]);
     addRail([V3(10, gy(10, -200) + 3, -200), V3(4, gy(4, -230) + 3.5, -230), V3(-6, gy(-6, -258) + 3, -258)]);
-    addPlatform(0, -105, 9, 9, 2.5, M.metal, { move: { axis: 'x', amp: 6, speed: .7 } }); // over lava pit
-    addPlatform(0, -245, 9, 9, 2.5, M.metal, { move: { axis: 'x', amp: 6, speed: .8 } });
+    addPlatform(0, -105, 9, 9, -1.0, M.metal, { move: { axis: 'x', amp: 6, speed: .7 } }); // over lava pit (just above pit-edge ground ~-2.5)
+    addPlatform(0, -245, 9, 9, -5.0, M.metal, { move: { axis: 'x', amp: 6, speed: .8 } }); // over lava pit (pit-edge ground ~-6.3)
     addPlatform(-8, -140, 7, 7, gy(-8, -140) + 2.5, M.metal, { type: 'bridge' });
     addPlatform(8, -210, 7, 7, gy(8, -210) + 2.5, M.metal, { type: 'bridge' });
     addSpring(0, -150, 22); addSpring(0, -275, 22, 'fwd');

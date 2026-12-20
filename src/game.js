@@ -158,7 +158,7 @@ export class Game {
     this.vel = new THREE.Vector3(); this.facing = Math.PI; this.camYaw = Math.PI;
     this.grounded = true; this.spin = false; this.charge = 0; this.charging = false;
     this.grinding = null; this.loop = null; this.wallRun = null; this.homing = null;
-    this.boarding = false; this.hover = false; this.invuln = 0; this.runPhase = 0;
+    this.boarding = false; this.hover = false; this.mechJump = 0; this.invuln = 0; this.runPhase = 0;
     this.standingPlatform = null; this.digTimer = 0; this.trickCD = 0; this.combo = 0; this.comboT = 0;
     this.mechHP = 100; this.bossSpawned = false; this.bossDefeated = false;
     if (spawn.checkpoint) { this.lives = Math.max(1, this.lives || 3); this.rings = 0; }
@@ -342,7 +342,7 @@ export class Game {
       this.vel.y = 12.5; this.vel.x += this.wallRun.side * 11; this.wallRun = null; this.grounded = false;
       this.jumpBufferT = 0; this.audio.sfx('jump'); this.effects.dust(this.pos, 4);
     } else if (this.jumpBufferT > 0 && (this.grounded || this.time - this.lastGroundT < .11)) {
-      this.vel.y = 13.8; this.grounded = false; this.jumpBufferT = 0; this.audio.sfx('jump');
+      this.vel.y = 16.5; this.grounded = false; this.jumpBufferT = 0; this.audio.sfx('jump');
       this.effects.dust(this.pos, 5);
     }
     // dig / trick
@@ -679,10 +679,11 @@ export class Game {
     const right = new THREE.Vector3(-Math.cos(this.camYaw), 0, Math.sin(this.camYaw));
     const moveDir = new THREE.Vector3().addScaledVector(fwd, inp.y).addScaledVector(right, inp.x);
     if (moveDir.lengthSq() > 0) moveDir.normalize();
-    if (this.edge('Space') || this.edge('KeyC')) this.hover = !this.hover;
-    const maxSpeed = this.keys.has('ShiftLeft') ? 30 : 20;
+    if (this.edge('KeyC')) this.hover = !this.hover;
+    if (this.edge('Space') && !this.hover && !(this.mechJump > 0)) { this.mechJump = 15; this.audio.sfx('jump'); }
+    const maxSpeed = this.keys.has('ShiftLeft') ? 34 : 24;
     if (moveDir.lengthSq() > 0) {
-      this.vel.x += moveDir.x * 45 * dt; this.vel.z += moveDir.z * 45 * dt;
+      this.vel.x += moveDir.x * 60 * dt; this.vel.z += moveDir.z * 60 * dt;
       const h = Math.hypot(this.vel.x, this.vel.z);
       if (h > maxSpeed) { this.vel.x *= maxSpeed / h; this.vel.z *= maxSpeed / h; }
       this.facing = angleLerp(this.facing, Math.atan2(this.vel.x, this.vel.z), Math.min(1, dt * 6));
@@ -690,7 +691,13 @@ export class Game {
     if (this.edge('KeyX')) this.fireMissiles();
     const targetY = this.hover ? S.ground(this.pos.x, this.pos.z) + 3.2 : S.ground(this.pos.x, this.pos.z);
     this.pos.addScaledVector(this.vel, dt);
-    this.pos.y = lerp(this.pos.y, targetY, Math.min(1, dt * 6));
+    if (this.mechJump > 0) {
+      this.pos.y += this.mechJump * dt; this.mechJump -= 32 * dt;
+      const gy2 = S.ground(this.pos.x, this.pos.z);
+      if (this.pos.y <= gy2) { this.pos.y = gy2; this.mechJump = 0; }
+    } else {
+      this.pos.y = lerp(this.pos.y, targetY, Math.min(1, dt * 6));
+    }
     this.pos.x = clamp(this.pos.x, -22, 22);
     if (S.ground(this.pos.x, this.pos.z) <= -20) this.loseLife(); // fell into a pit
     this.mech.root.position.copy(this.pos); this.mech.root.rotation.y = this.facing;
@@ -709,9 +716,18 @@ export class Game {
     this.vel.y = 0;
   }
   fireMissiles() {
-    const targets = this.stage.enemies.filter(e => e.alive && this.pos.distanceTo(e.mesh.position) < 34).slice(0, 4);
-    if (this.boss && this.boss.alive && this.pos.distanceTo(this.boss.root.position) < 40) targets.unshift(this.boss);
-    if (!targets.length) { this.audio.sfx('lock'); this.showMsg('NO TARGETS IN RANGE', 900); return; }
+    const targets = this.stage.enemies.filter(e => e.alive && this.pos.distanceTo(e.mesh.position) < 60).slice(0, 4);
+    if (this.boss && this.boss.alive && this.pos.distanceTo(this.boss.root.position) < 60) targets.unshift(this.boss);
+    if (!targets.length) {
+      // Dumb-fire straight ahead so the cannons always respond, even with no lock
+      const dir = new THREE.Vector3(Math.sin(this.facing), 0, Math.cos(this.facing));
+      for (const off of [-1.2, 1.2]) {
+        const far = this.pos.clone().addScaledVector(dir, 55).add(new THREE.Vector3(off, 3, 0));
+        this.spawnProjectile({ mesh: { position: far } }, true, 8);
+      }
+      this.audio.sfx('missile'); this.shake = Math.max(this.shake, .15);
+      return;
+    }
     for (const t of targets) this.spawnProjectile(t, true, 8);
     this.audio.sfx('missile'); this.shake = Math.max(this.shake, .2);
     this.cb.onLock?.(targets.length);

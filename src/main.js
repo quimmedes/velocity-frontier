@@ -49,7 +49,7 @@ const game = new Game($('game'), textures, audio, {
       $('radar-dot').style.transform = `translate(${Math.cos(ang - 1) * 34}px, ${Math.sin(ang - 1) * 34}px)`;
       $('radar-txt').textContent = `EMERALD ${Math.round(h.radar)}m`;
     }
-    $('hint').textContent = h.isMech ? 'X — fire missiles · SPACE — hover · SHIFT — boost' : 'X — homing/spin · C — board · Z — dig/trick · SHIFT — boost';
+    $('hint').textContent = h.isMech ? 'X — fire missiles · SPACE — jump · C — hover · SHIFT — boost' : 'X — homing/spin · C — board · Z — dig/trick · SHIFT — boost';
   },
   onMsg: (txt, ms) => {
     const el = $('center-msg'); el.textContent = txt; el.style.opacity = 1;

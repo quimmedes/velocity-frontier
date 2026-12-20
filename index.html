@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VELOCITY FRONTIER — High-Speed 3D Action Platformer</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-top"><div id="portrait">Z</div>
+    <div class="hud-chip" id="hud-stage">STAGE</div>
+    <div class="hud-chip gold"><span class="ring-ico"></span><span id="hud-rings">0</span></div>
+    <div class="hud-chip">SCORE <b id="hud-score">0</b></div>
+    <div class="hud-chip">TIME <b id="hud-time">0:00.0</b></div>
+    <div class="hud-chip">RANK <b id="hud-rank" class="rank">—</b></div>
+  </div>
+  <div id="hud-bottom">
+    <div id="speedo"><span id="speed-val">0</span><small>KM/H</small><div id="speed-bar"><i></i></div></div>
+    <div id="combo" class="hidden">COMBO <b id="combo-val">x2</b></div>
+    <div id="lives">LIVES <b id="hud-lives">3</b> &nbsp;·&nbsp; <span id="hud-mode">RUN</span></div>
+  </div>
+  <div id="hp-wrap" class="hidden"><label>MECH INTEGRITY</label><div class="bar"><i id="hp-bar"></i></div></div>
+  <div id="boss-wrap" class="hidden"><label id="boss-name">VOID TITAN</label><div class="bar boss"><i id="boss-bar"></i></div></div>
+  <div id="radar" class="hidden"><div id="radar-dot"></div><span id="radar-txt">EMERALD SIGNAL</span></div>
+  <div id="center-msg"></div>
+  <div id="hint"></div>
+  <div id="lockon"></div>
+</div>
+
+<div id="intro-banner" class="hidden"><div id="ib-kicker">STAGE</div><div id="ib-name">SUNSET METROPOLIS</div><div id="ib-type">SPEED</div></div>
+
+<!-- Title / menu -->
+<div id="menu" class="screen">
+  <div class="logo-wrap">
+    <div class="logo-kicker">THREE.JS · WEBGL2 · PROCEDURAL AAA REMIX</div>
+    <h1 class="logo">VELOCITY<br><span>FRONTIER</span></h1>
+    <p class="tagline">Six handcrafted stages. Two rival heroes. One orbital showdown.<br>Every mesh, texture, rig, note and shader generated from scratch.</p>
+  </div>
+  <div class="menu-grid">
+    <button class="big-btn" id="btn-play">▶ &nbsp;PLAY — STAGE SELECT</button>
+    <button class="big-btn alt" id="btn-hero">CHARACTER: <span id="hero-name">ZEPHYR</span> — SWITCH</button>
+    <button class="big-btn alt" id="btn-garden">🐾 CHAO GARDEN</button>
+    <button class="big-btn alt" id="btn-how">HOW TO PLAY</button>
+    <button class="big-btn alt" id="btn-quality">QUALITY: <span id="q-name">HIGH</span></button>
+    <button class="big-btn alt" id="btn-sound">SOUND: <span id="s-name">ON</span></button>
+  </div>
+  <div class="menu-foot">WASD move · SPACE jump · SHIFT boost · X homing / spin · C board / mech · Z dig / trick · P pause · M mute</div>
+</div>
+
+<!-- Stage select -->
+<div id="stages" class="screen hidden">
+  <h2>SELECT STAGE</h2><p class="sub">Complete a stage to unlock the next. Best ranks are saved.</p>
+  <div id="stage-grid"></div>
+  <button class="back-btn" data-back>← BACK</button>
+</div>
+
+<!-- How to -->
+<div id="howto" class="screen hidden">
+  <h2>HOW TO PLAY</h2>
+  <div class="howto-body">
+    <p><b>WASD / Arrows</b> — run (camera-relative). <b>SHIFT</b> — boost. <b>SPACE</b> — jump (hold in air in treasure stages to glide).</p>
+    <p><b>X</b> — spin attack / homing attack (aims at nearest enemy or ring). Hold on ground to charge a Spin Dash, release to burst.</p>
+    <p><b>C</b> — snowboard / mech hover. <b>Z</b> — dig at cracked earth, aerial tricks, mech missile lock.</p>
+    <p><b>Loops:</b> enter fast and you'll ride the full loop. <b>Rails:</b> land on them to grind — steer at junctions. <b>Walls:</b> run alongside tall walls in the air, jump off.</p>
+    <p><b>Rings</b> protect you. Hit an enemy without spinning and you scatter them — collect them back. Reach the goal banner for a rank: <b>A</b> is fastest.</p>
+    <p><b>Speed stages</b> reward momentum · <b>Treasure stages</b> hide an emerald (follow the radar) · <b>Mech stages</b> lock on and fire missiles.</p>
+  </div>
+  <button class="back-btn" data-back>← BACK</button>
+</div>
+
+<!-- Garden -->
+<div id="garden" class="screen hidden">
+  <h2>🐾 CHAO GARDEN</h2><p class="sub">Raise, train and breed your autonomous garden creatures.</p>
+  <div class="garden-wrap">
+    <canvas id="chao-canvas" width="320" height="240"></canvas>
+    <div class="chao-panel">
+      <div class="chao-stats">
+        <div>Hunger <b id="c-hunger">80</b></div><div>Happy <b id="c-happy">80</b></div>
+        <div>Speed <b id="c-speed">10</b></div><div>Power <b id="c-power">10</b></div>
+        <div>Age <b id="c-age">1</b></div><div>Pop. <b id="c-pop">1</b></div>
+      </div>
+      <div class="chao-btns">
+        <button data-chao="feed">🍎 Feed</button><button data-chao="play">🎮 Play</button>
+        <button data-chao="train">🏋 Train</button><button data-chao="breed">💞 Breed</button>
+        <button data-chao="race">🏁 Competition</button>
+      </div>
+      <p id="chao-log">Your chao wanders happily…</p>
+    </div>
+  </div>
+  <button class="back-btn" data-back>← BACK</button>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="screen hidden">
+  <h2>PAUSED</h2>
+  <button class="big-btn" id="btn-resume">RESUME</button>
+  <button class="big-btn alt" id="btn-restart">RESTART STAGE</button>
+  <button class="big-btn alt" id="btn-quit">QUIT TO MENU</button>
+</div>
+
+<!-- Results -->
+<div id="results" class="screen hidden">
+  <h2 id="res-title">STAGE CLEAR!</h2>
+  <div id="res-rank">A</div>
+  <div class="res-rows">
+    <div><span>Time</span><b id="res-time">0:00.0</b></div>
+    <div><span>Rings</span><b id="res-rings">0</b></div>
+    <div><span>Score</span><b id="res-score">0</b></div>
+    <div><span>Enemies</span><b id="res-enemies">0</b></div>
+  </div>
+  <button class="big-btn" id="btn-next">NEXT STAGE →</button>
+  <button class="big-btn alt" id="btn-replay">REPLAY</button>
+  <button class="big-btn alt" id="btn-menu2">STAGE SELECT</button>
+</div>
+
+<div id="touch-ui" class="hidden">
+  <div id="stick"><i></i></div>
+  <div class="tbtns"><button data-t="jump">JUMP</button><button data-t="homing">X</button><button data-t="action">C</button></div>
+</div>
+<div id="loading">Generating world…</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

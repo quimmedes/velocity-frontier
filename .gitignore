@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+*.pyc
+test_*.py
+shot_*.png
+*.log
